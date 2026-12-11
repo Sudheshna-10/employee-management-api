@@ -1,0 +1,18 @@
+http:
+  host: "0.0.0.0"
+  port: "8081"
+  path: "/api/*" 
+  
+db:
+  host: "sql12.freesqldatabase.com"
+  port: "3306"
+  databaseName: "sql12841027"
+  query:
+    getEmployees: "select * from `sql12841027`.`employees`;"
+    getEmployeeId: "SELECT * FROM employees WHERE employeeId = :employeeId;"
+    postEmployees: "INSERT INTO employees (employeeCode, firstName, lastName, email, phoneNumber, department, designation, salary, joiningDate, status) VALUES (:employeeCode, :firstName, :lastName, :email, :phoneNumber, :department, :designation, :salary, :joiningDate, :status);"
+    updateEmployees: "UPDATE employees SET designation = :designation, salary = :salary, status = :status WHERE employeeId = :employeeId;"
+    deleteEmployees: "DELETE FROM employees WHERE employeeId = :employeeId;"
+
+api.autodiscovery: "21304845"
+ 
