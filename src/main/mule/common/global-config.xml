@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd 
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+	<http:listener-config name="employee-management-api-httpListenerConfig">
+        <http:listener-connection host="${http.host}" port="${http.port}" />
+    </http:listener-config>
+    <apikit:config name="employee-management-api-config" api="resource::de7bedd8-323e-4fc6-a274-45732664809b:employee-management-api:1.0.1:raml:zip:employee-management-api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <db:config name="Database_Config" doc:name="Database Config" doc:id="66d54ba3-9add-473a-a572-4c7d16fcf01b" >
+		<db:my-sql-connection host="${db.host}" port="${db.port}" user="${secure::db.user}" password="${secure::db.password}" database="${db.databaseName}"/>
+	</db:config>
+	<configuration-properties doc:name="Configuration properties" doc:id="3b061f3b-7fb7-46da-8ee0-46af1a40e989" file="properties\config.yaml" />	
+	<api-gateway:autodiscovery apiId="${api.autodiscovery}" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="42a43603-e4cd-4fec-986d-d24b55eabff7" flowRef="employee-management-api-main" />	
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="2962328a-3178-4ea9-963b-d95245538cbf" file="properties\secure-config.yaml" key="mule@123" >
+		<secure-properties:encrypt algorithm="Blowfish" />
+	</secure-properties:config>
+	<db:config name="MySQL-Database-Config" doc:name="Database Config" doc:id="f9180584-acba-4c78-8882-7a47912e66fd" >
+		<db:my-sql-connection host="sql12.freesqldatabase.com" port="3306" user="sql12841027" password="iztrqmTPij" database="sql12841027" />
+	</db:config>
+	
+</mule>

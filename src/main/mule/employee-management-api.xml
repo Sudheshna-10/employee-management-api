@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:batch="http://www.mulesoft.org/schema/mule/batch" xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway" xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties" xmlns:db="http://www.mulesoft.org/schema/mule/db" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd 
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd
+http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/batch/current/mule-batch.xsd">
+   <flow name="employee-management-api-main">
+        <http:listener config-ref="employee-management-api-httpListenerConfig" path="${http.path}">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body><![CDATA[#[payload]]]></http:body>
+                <http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="employee-management-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="employee-management-api-console">
+        <http:listener config-ref="employee-management-api-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="employee-management-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="put:\employees\(employeeId):application\json:employee-management-api-config">
+        <logger level="INFO" doc:name="Start Log" doc:id="3a2aa053-d56f-4f4d-b0b8-e2b54a649705" message="Flow Started"/>
+		<db:update doc:name="Update employee by ID" doc:id="d8c90381-df1d-4c70-8f92-6aaec2b3c003" config-ref="Database_Config">
+			<db:sql ><![CDATA[${db.query.updateEmployees}]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+  designation: payload.designation,
+  salary: payload.salary,
+  status: payload.status,
+  employeeId: attributes.uriParams.employeeId
+}]]]></db:input-parameters>
+		</db:update>
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="0ac0cc32-c9ef-4ec4-9bc1-1bca05dbcb4a" message="Flow completed: #[payload]"/>
+    </flow>
+    <flow name="delete:\employees\(employeeId):employee-management-api-config">
+        <logger level="INFO" doc:name="Start Log" doc:id="2500d62f-ed54-4409-9f9f-37b167e9871d" message="Flow Started"/>
+		<db:delete doc:name="Delete employee by ID" doc:id="9a7b9bc4-eea2-4a8a-b6b5-85edc0fae420" config-ref="Database_Config">
+			<db:sql ><![CDATA[${db.query.deleteEmployees}]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{ 
+	employeeId: attributes.uriParams.employeeId
+}]]]></db:input-parameters>
+		</db:delete>
+		<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+    "message": "Employee deleted successfully"
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="d917688f-9fa5-4dd2-bd2a-b8fe8eb51ab9" message="Flow completed: #[payload]"/>
+    </flow>
+    <flow name="get:\employees:employee-management-api-config">
+        <logger level="INFO" doc:name="Start Log" doc:id="6fb9ca77-fad8-4aff-b2eb-9ae3a1f4f1fa" message="flow started"/>
+		<db:select doc:name="Retrieve employee details" doc:id="2f0df446-1159-4562-82a1-0d3ce8d7944c" config-ref="Database_Config">
+			<db:sql ><![CDATA[${db.query.getEmployees}]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="b8d6a695-c7ca-4385-8fe4-ce6b2244057c" message="Flow completed: #[payload]"/>
+    </flow>
+    <flow name="get:\employees\(employeeId):employee-management-api-config">
+        <logger level="INFO" doc:name="Start Log" doc:id="4d3208c8-9188-40c8-ae20-3c451b2e95b5" message="Flow Started"/>
+		<db:select doc:name="Retrieve employee by ID" doc:id="b42a9d8f-8028-498e-9d5f-a2c18bec5701" config-ref="Database_Config">
+			<db:sql ><![CDATA[${db.query.getEmployeeId}]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{ 
+	employeeId: attributes.uriParams.employeeId
+}]]]></db:input-parameters>
+		</db:select>
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="b5587485-f7b3-436e-b8a4-b57555ea7c3b" message="Flow completed: #[payload]"/>
+    </flow>
+    <flow name="post:\employees:application\json:employee-management-api-config">
+        <logger level="INFO" doc:name="Start Log" doc:id="ecc0916f-2af0-4398-8a4e-d432ef8ed9b7" message="Flow Started"/>
+		<db:insert doc:name="Create Employee" doc:id="29664dff-8a38-4269-845f-b0e6ccc36723" config-ref="Database_Config">
+			<db:sql ><![CDATA[${db.query.postEmployees}]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{ 
+	employeeCode: payload.employeeCode, 
+	firstName: payload.firstName, 
+	lastName: payload.lastName, 
+	email: payload.email, 
+	phoneNumber: payload.phoneNumber, 
+	department: payload.department, 
+	designation: payload.designation, 
+	salary: payload.salary, 
+	joiningDate: payload.joiningDate, 
+	status: payload.status
+}]]]></db:input-parameters>
+		</db:insert>
+		<ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+		<logger level="INFO" doc:name="End Log" doc:id="6024f8e4-0e7b-4c10-bd0e-55a8373df480" message="Flow completed: #[payload]"/>
+    </flow>
+</mule>
