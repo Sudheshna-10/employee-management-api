@@ -146,6 +146,7 @@ payload]]></ee:set-payload>
     </flow>
     <flow name="delete:\employees\(employeeId):employee-management-api-config">
         <logger level="INFO" doc:name="Start Log" doc:id="2500d62f-ed54-4409-9f9f-37b167e9871d" message="Flow Started"/>
+		<set-variable value="#[attributes.uriParams.employeeId]" doc:name="Set Variable" doc:id="075180e8-c177-487d-956c-d95d51f25acb" variableName="employeeId"/>
 		<db:delete doc:name="Delete employee by ID" doc:id="9a7b9bc4-eea2-4a8a-b6b5-85edc0fae420" config-ref="Database_Config">
 			<db:sql ><![CDATA[${db.query.deleteEmployees}]]></db:sql>
 			<db:input-parameters ><![CDATA[#[{ 
@@ -158,7 +159,8 @@ payload]]></ee:set-payload>
 output application/json
 ---
 {
-    "message": "Employee deleted successfully"
+    "message": "Employee deleted successfully",
+    "employeeId": vars.employeeId
 }]]></ee:set-payload>
             </ee:message>
         </ee:transform>
@@ -196,6 +198,7 @@ payload]]></ee:set-payload>
             </ee:message>
         </ee:transform>
 		<logger level="INFO" doc:name="End Log" doc:id="b5587485-f7b3-436e-b8a4-b57555ea7c3b" message="Flow completed: #[payload]"/>
+		<logger level="INFO" doc:name="Final Logger" doc:id="3b9149fe-d618-4afb-8618-f81f03c16553" message="flow has been completed successfully."/>
     </flow>
     <flow name="post:\employees:application\json:employee-management-api-config">
         <logger level="INFO" doc:name="Start Log" doc:id="ecc0916f-2af0-4398-8a4e-d432ef8ed9b7" message="Flow Started"/>
